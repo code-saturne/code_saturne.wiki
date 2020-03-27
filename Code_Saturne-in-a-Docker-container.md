@@ -103,7 +103,7 @@ RUN echo 'csuser:userpwd' | chpasswd
 RUN adduser csuser sudo
 USER csuser
 ENV HOME /home/csuser
-WORKDIR /opt/code_saturne-6.0.2_bld/bin
+WORKDIR /home/csuser
 RUN echo "alias code_saturne=/opt/code_saturne-6.0.2_bld/bin/code_saturne" >> /home/csuser/.bashrc
 
 #---------------------------------------------------------
