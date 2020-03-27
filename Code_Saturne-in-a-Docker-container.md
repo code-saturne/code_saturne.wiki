@@ -82,7 +82,7 @@ RUN ../code_saturne-6.0.2_src/configure PYTHON=/usr/bin/python3 CC=mpicc FC=mpif
 RUN mkdir /opt/code_saturne-6.0.2_bld_debug
 WORKDIR /opt/saturne_tmp
 RUN rm -rf *
-RUN ../code_saturne-6.0.2_src/configure PYTHON=/usr/bin/python3 CC=mpicc FC=mpif90 CXX=mpic++ CFLAGS='-g' FCFLAGS='-g' --enable-debug --prefix=/opt/code_saturne-6.0.2_bld --with-hdf5=/opt/hdf5-1.10.6 --with-med=/opt/med-4.0.0 --with-cgns=/opt/cgns-4.1.1 && make -j && make install
+RUN ../code_saturne-6.0.2_src/configure PYTHON=/usr/bin/python3 CC=mpicc FC=mpif90 CXX=mpic++ CFLAGS='-g' FCFLAGS='-g' --enable-debug --prefix=/opt/code_saturne-6.0.2_bld_debug --with-hdf5=/opt/hdf5-1.10.6 --with-med=/opt/med-4.0.0 --with-cgns=/opt/cgns-4.1.1 && make -j && make install
 
 #---------------------------------------------------------
 #
