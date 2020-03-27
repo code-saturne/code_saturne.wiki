@@ -113,7 +113,7 @@ RUN rm -rf * \
 
 RUN chmod -R 777 /opt/hdf5-1.10.6/ /opt/med-4.0.0/ /opt/cgns-4.1.1 /opt/code_saturne-6.0.2_src /opt/code_saturne-6.0.2_build /opt/code_saturne-6.0.2_debug \
  && echo 'root:rootpwd' | chpasswd \
- && apt-get install -y sudo gnome-terminal gedit gitk \
+ && apt-get install -y sudo gnome-terminal gedit \
  && apt-get autoremove \
  && apt-get clean \
  && useradd csuser \
