@@ -36,7 +36,8 @@ RUN ./configure CC=mpicc FC=mpif90 CXX=mpic++ \
         --prefix=/opt/hdf5-1.10.6 --enable-build-mode=production --enable-parallel \
  && make -j \
  && make install \
- && rm -rf /tmp/hdf5-1.10.6
+ && rm -rf /tmp/hdf5-1.10.6 \
+ && chmod -R 777 /opt/hdf5-1.10.6/
 
 #---------------------------------------------------------
 # MED 4.0.0
@@ -51,7 +52,8 @@ RUN ./configure CC=mpicc CXX=mpic++ --prefix=/opt/med-4.0.0 \
         --with-med_int=long --disable-python --disable-fortran --with-hdf5=/opt/hdf5-1.10.6 \
  && make -j \
  && make install \
- && rm -rf /tmp/med-4.0.0
+ && rm -rf /tmp/med-4.0.0 \
+ && chmod -R 777 /opt/med-4.0.0/
 
 #---------------------------------------------------------
 # CGNS 4.1.1
@@ -68,7 +70,8 @@ RUN cmake -DCMAKE_INSTALL_PREFIX=/opt/cgns-4.1.1 -DCGNS_ENABLE_64BIT=ON -DCGNS_E
         -DZLIB_LIBRARY=/usr/lib/x86_64-linux-gnu/libz.so ../CGNS-4.1.1 \
  && make \
  && make install \
- && rm -rf /tmp/CGNS-4.1.1 /tmp/tmp
+ && rm -rf /tmp/CGNS-4.1.1 /tmp/tmp \
+ && chmod -R 777 /opt/cgns-4.1.1
 
 #---------------------------------------------------------
 # Code Saturne, get sources
@@ -78,7 +81,8 @@ RUN wget http://www.code-saturne.org/cms/sites/default/files/releases/code_satur
  && tar -zxvf /opt/code_saturne-6.0.2.tar.gz -C /opt/ \
  && rm -r /opt/code_saturne-6.0.2.tar.gz \
  && mv /opt/code_saturne-6.0.2 /opt/code_saturne-6.0.2_src \
- && mkdir /opt/saturne_tmp /opt/code_saturne-6.0.2_build /opt/code_saturne-6.0.2_debug
+ && mkdir /opt/saturne_tmp /opt/code_saturne-6.0.2_build /opt/code_saturne-6.0.2_debug \
+ && chmod -R 777 /opt/code_saturne-6.0.2_src
 
 #---------------------------------------------------------
 # Code Saturne, build
@@ -89,7 +93,8 @@ RUN ../code_saturne-6.0.2_src/configure PYTHON=/usr/bin/python3 CC=mpicc FC=mpif
         --prefix=/opt/code_saturne-6.0.2_build --with-hdf5=/opt/hdf5-1.10.6 \
         --with-med=/opt/med-4.0.0 --with-cgns=/opt/cgns-4.1.1 \
  && make -j \
- && make install
+ && make install \
+ && chmod -R 777 /opt/code_saturne-6.0.2_build
 
 #---------------------------------------------------------
 # Code Saturne, debug build
@@ -101,7 +106,8 @@ RUN rm -rf * \
         --enable-debug --prefix=/opt/code_saturne-6.0.2_debug --with-hdf5=/opt/hdf5-1.10.6 \
         --with-med=/opt/med-4.0.0 --with-cgns=/opt/cgns-4.1.1 \
  && make -j \
- && make install
+ && make install \
+ && chmod -R 777 /opt/code_saturne-6.0.2_debug
 
 #---------------------------------------------------------
 #
@@ -111,8 +117,7 @@ RUN rm -rf * \
 #
 #---------------------------------------------------------
 
-RUN chmod -R 777 /opt/hdf5-1.10.6/ /opt/med-4.0.0/ /opt/cgns-4.1.1 /opt/code_saturne-6.0.2_src /opt/code_saturne-6.0.2_build /opt/code_saturne-6.0.2_debug \
- && echo 'root:rootpwd' | chpasswd \
+RUN echo 'root:rootpwd' | chpasswd \
  && apt-get install -y sudo gnome-terminal gedit \
  && apt-get autoremove \
  && apt-get clean \
@@ -219,7 +224,8 @@ RUN ./configure CC=mpicc FC=mpif90 CXX=mpic++ \
         --prefix=/opt/hdf5-1.10.6 --enable-build-mode=production --enable-parallel \
  && make -j \
  && make install \
- && rm -rf /tmp/hdf5-1.10.6
+ && rm -rf /tmp/hdf5-1.10.6 \
+ && chmod -R 777 /opt/hdf5-1.10.6/
 
 #---------------------------------------------------------
 # MED 4.0.0
@@ -234,7 +240,8 @@ RUN ./configure CC=mpicc CXX=mpic++ --prefix=/opt/med-4.0.0 \
         --with-med_int=long --disable-python --disable-fortran --with-hdf5=/opt/hdf5-1.10.6 \
  && make -j \
  && make install \
- && rm -rf /tmp/med-4.0.0
+ && rm -rf /tmp/med-4.0.0 \
+ && chmod -R 777 /opt/med-4.0.0/
 
 #---------------------------------------------------------
 # CGNS 4.1.1
@@ -251,7 +258,8 @@ RUN cmake -DCMAKE_INSTALL_PREFIX=/opt/cgns-4.1.1 -DCGNS_ENABLE_64BIT=ON -DCGNS_E
         -DZLIB_LIBRARY=/usr/lib/x86_64-linux-gnu/libz.so ../CGNS-4.1.1 \
  && make \
  && make install \
- && rm -rf /tmp/CGNS-4.1.1 /tmp/tmp
+ && rm -rf /tmp/CGNS-4.1.1 /tmp/tmp \
+ && chmod -R 777 /opt/cgns-4.1.1
 
 #---------------------------------------------------------
 # Code Saturne, get sources
@@ -264,7 +272,8 @@ RUN apt-get install -y build-essential autoconf automake libtool bison flex gett
  && git clone -b master --single-branch --depth 100 https://github.com/code-saturne/code_saturne.git code_saturne-trunk_src \
  && cd code_saturne-trunk_src \
  && ./sbin/bootstrap \
- && mkdir /opt/saturne_tmp /opt/code_saturne-trunk_build /opt/code_saturne-trunk_debug
+ && mkdir /opt/saturne_tmp /opt/code_saturne-trunk_build /opt/code_saturne-trunk_debug \
+ && chmod -R 777 /opt/code_saturne-trunk_src
 
 #---------------------------------------------------------
 # Code Saturne, build
@@ -275,7 +284,8 @@ RUN ../code_saturne-trunk_src/configure PYTHON=/usr/bin/python3 CC=mpicc FC=mpif
         --prefix=/opt/code_saturne-trunk_build --with-hdf5=/opt/hdf5-1.10.6 \
         --with-med=/opt/med-4.0.0 --with-cgns=/opt/cgns-4.1.1 \
  && make -j \
- && make install
+ && make install \
+ && chmod -R 777 /opt/code_saturne-trunk_build
 
 #---------------------------------------------------------
 # Code Saturne, debug build
@@ -287,7 +297,8 @@ RUN rm -rf * \
         --enable-debug --prefix=/opt/code_saturne-trunk_debug --with-hdf5=/opt/hdf5-1.10.6 \
         --with-med=/opt/med-4.0.0 --with-cgns=/opt/cgns-4.1.1 \
  && make -j \
- && make install
+ && make install \
+ && chmod -R 777 /opt/code_saturne-trunk_debug
 
 #---------------------------------------------------------
 #
@@ -297,8 +308,7 @@ RUN rm -rf * \
 #
 #---------------------------------------------------------
 
-RUN chmod -R 777 /opt/hdf5-1.10.6/ /opt/med-4.0.0/ /opt/cgns-4.1.1 /opt/code_saturne-trunk_src /opt/code_saturne-trunk_build /opt/code_saturne-trunk_debug \
- && echo 'root:rootpwd' | chpasswd \
+RUN echo 'root:rootpwd' | chpasswd \
  && apt-get install -y sudo gnome-terminal gedit gitk \
  && apt-get autoremove \
  && apt-get clean \
