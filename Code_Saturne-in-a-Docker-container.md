@@ -27,87 +27,92 @@ RUN apt-get update -y \
 # hdf5 1.10.6
 #---------------------------------------------------------
 
+ARG hdfdir=/opt/hdf5-1.10.6
 RUN wget https://support.hdfgroup.org/ftp/HDF5/releases/hdf5-1.10/hdf5-1.10.6/src/hdf5-1.10.6.tar.gz --directory-prefix=/tmp/ \
  && tar -zxvf /tmp/hdf5-1.10.6.tar.gz -C /tmp/ \
  && rm -r /tmp/hdf5-1.10.6.tar.gz \
- && mkdir /opt/hdf5-1.10.6
+ && mkdir ${hdfdir}
 WORKDIR /tmp/hdf5-1.10.6
 RUN ./configure CC=mpicc FC=mpif90 CXX=mpic++ \
-        --prefix=/opt/hdf5-1.10.6 --enable-build-mode=production --enable-parallel \
+        --prefix=${hdfdir} --enable-build-mode=production --enable-parallel \
  && make -j \
  && make install \
  && rm -rf /tmp/hdf5-1.10.6 \
- && chmod -R 777 /opt/hdf5-1.10.6/
+ && chmod -R 777 ${hdfdir}
 
 #---------------------------------------------------------
 # MED 4.0.0
 #---------------------------------------------------------
 
+ARG meddir=/opt/med-4.0.0
 RUN wget http://files.salome-platform.org/Salome/other/med-4.0.0.tar.gz --directory-prefix=/tmp/ \
  && tar -zxvf /tmp/med-4.0.0.tar.gz -C /tmp/ \
  && rm -r /tmp/med-4.0.0.tar.gz \
- && mkdir /opt/med-4.0.0
+ && mkdir ${meddir}
 WORKDIR /tmp/med-4.0.0
-RUN ./configure CC=mpicc CXX=mpic++ --prefix=/opt/med-4.0.0 \
-        --with-med_int=long --disable-python --disable-fortran --with-hdf5=/opt/hdf5-1.10.6 \
+RUN ./configure CC=mpicc CXX=mpic++ --prefix=${meddir} \
+        --with-med_int=long --disable-python --disable-fortran --with-hdf5=${hdfdir} \
  && make -j \
  && make install \
  && rm -rf /tmp/med-4.0.0 \
- && chmod -R 777 /opt/med-4.0.0/
+ && chmod -R 777 ${meddir}
 
 #---------------------------------------------------------
 # CGNS 4.1.1
 #---------------------------------------------------------
 
+ARG cgnsdir=/opt/cgns-4.1.1
 RUN wget https://github.com/CGNS/CGNS/archive/v4.1.1.tar.gz --directory-prefix=/tmp/ \
  && tar -zxvf /tmp/v4.1.1.tar.gz -C /tmp/ \
  && rm  -r /tmp/v4.1.1.tar.gz \
  && mkdir /opt/cgns-4.1.1 /tmp/tmp
 WORKDIR /tmp/tmp
-RUN cmake -DCMAKE_INSTALL_PREFIX=/opt/cgns-4.1.1 -DCGNS_ENABLE_64BIT=ON -DCGNS_ENABLE_SCOPING=ON \
+RUN cmake -DCMAKE_INSTALL_PREFIX=${cgnsdir} -DCGNS_ENABLE_64BIT=ON -DCGNS_ENABLE_SCOPING=ON \
         -DCGNS_ENABLE_HDF5=ON -DHDF5_NEED_MPI=ON -DHDF5_NEED_ZLIB=ON \
-        -DCMAKE_PREFIX_PATH=/opt/hdf5-1.10.6 -DHDF5_INCLUDE_PATH=/opt/hdf5-1.10.6/include \
+        -DCMAKE_PREFIX_PATH=${hdfdir} -DHDF5_INCLUDE_PATH=${hdfdir}/include \
         -DZLIB_LIBRARY=/usr/lib/x86_64-linux-gnu/libz.so ../CGNS-4.1.1 \
  && make \
  && make install \
  && rm -rf /tmp/CGNS-4.1.1 /tmp/tmp \
- && chmod -R 777 /opt/cgns-4.1.1
+ && chmod -R 777 ${cgnsdir}
 
 #---------------------------------------------------------
 # Code Saturne, get sources
 #---------------------------------------------------------
 
-RUN wget http://www.code-saturne.org/cms/sites/default/files/releases/code_saturne-6.0.2.tar.gz --directory-prefix=/opt/ \
- && tar -zxvf /opt/code_saturne-6.0.2.tar.gz -C /opt/ \
- && rm -r /opt/code_saturne-6.0.2.tar.gz \
- && mv /opt/code_saturne-6.0.2 /opt/code_saturne-6.0.2_src \
- && mkdir /opt/saturne_tmp /opt/code_saturne-6.0.2_build /opt/code_saturne-6.0.2_debug \
- && chmod -R 777 /opt/code_saturne-6.0.2_src
+ARG version=6.0.2
+RUN wget http://www.code-saturne.org/cms/sites/default/files/releases/code_saturne-${version}.tar.gz --directory-prefix=/opt/ \
+ && tar -zxvf /opt/code_saturne-${version}.tar.gz -C /opt/ \
+ && rm -r /opt/code_saturne-${version}.tar.gz \
+ && mv /opt/code_saturne-${version} /opt/code_saturne-${version}_src \
+ && mkdir /opt/saturne_tmp /opt/code_saturne-${version}_build /opt/code_saturne-${version}_debug \
+ && chmod -R 777 /opt/code_saturne-${version}_src
 
 #---------------------------------------------------------
 # Code Saturne, build
 #---------------------------------------------------------
 
 WORKDIR /opt/saturne_tmp
-RUN ../code_saturne-6.0.2_src/configure PYTHON=/usr/bin/python3 CC=mpicc FC=mpif90 CXX=mpic++ \
-        --prefix=/opt/code_saturne-6.0.2_build --with-hdf5=/opt/hdf5-1.10.6 \
-        --with-med=/opt/med-4.0.0 --with-cgns=/opt/cgns-4.1.1 \
+RUN ../code_saturne-${version}_src/configure PYTHON=/usr/bin/python3 CC=mpicc FC=mpif90 CXX=mpic++ \
+        --prefix=/opt/code_saturne-${version}_build --with-hdf5=${hdfdir} \
+        --with-med=${meddir} --with-cgns=${cgnsdir} \
  && make -j \
  && make install \
- && chmod -R 777 /opt/code_saturne-6.0.2_build
+ && rm -r /opt/saturne_tmp/* \
+ && chmod -R 777 /opt/code_saturne-${version}_build
 
 #---------------------------------------------------------
 # Code Saturne, debug build
 #---------------------------------------------------------
 
 WORKDIR /opt/saturne_tmp
-RUN rm -rf * \
- && ../code_saturne-6.0.2_src/configure PYTHON=/usr/bin/python3 CC=mpicc FC=mpif90 CXX=mpic++ CFLAGS='-g' FCFLAGS='-g' \
-        --enable-debug --prefix=/opt/code_saturne-6.0.2_debug --with-hdf5=/opt/hdf5-1.10.6 \
-        --with-med=/opt/med-4.0.0 --with-cgns=/opt/cgns-4.1.1 \
+RUN ../code_saturne-${version}_src/configure PYTHON=/usr/bin/python3 CC=mpicc FC=mpif90 CXX=mpic++ CFLAGS='-g' FCFLAGS='-g' \
+        --enable-debug --prefix=/opt/code_saturne-${version}_debug --with-hdf5=${hdfdir} \
+        --with-med=${meddir} --with-cgns=${cgnsdir} \
  && make -j \
  && make install \
- && chmod -R 777 /opt/code_saturne-6.0.2_debug
+ && rm -r /opt/saturne_tmp/* \
+ && chmod -R 777 /opt/code_saturne-${version}_debug
 
 #---------------------------------------------------------
 #
@@ -118,7 +123,7 @@ RUN rm -rf * \
 #---------------------------------------------------------
 
 RUN echo 'root:rootpwd' | chpasswd \
- && apt-get install -y sudo gnome-terminal gedit \
+ && apt-get install -y sudo gnome-terminal gedit paraview \
  && apt-get autoremove \
  && apt-get clean \
  && useradd csuser \
@@ -130,8 +135,8 @@ RUN echo 'root:rootpwd' | chpasswd \
 USER csuser
 ENV HOME /home/csuser
 WORKDIR /home/csuser
-RUN echo "alias code_saturne=/opt/code_saturne-6.0.2_build/bin/code_saturne" >> /home/csuser/.bashrc \
- && echo "alias code_saturne_debug=/opt/code_saturne-6.0.2_debug/bin/code_saturne" >> /home/csuser/.bashrc
+RUN echo "alias code_saturne=/opt/code_saturne-${version}_build/bin/code_saturne" >> /home/csuser/.bashrc \
+ && echo "alias code_saturne_debug=/opt/code_saturne-${version}_debug/bin/code_saturne" >> /home/csuser/.bashrc
 
 #---------------------------------------------------------
 #
@@ -215,90 +220,95 @@ RUN apt-get update -y \
 # hdf5 1.10.6
 #---------------------------------------------------------
 
+ARG hdfdir=/opt/hdf5-1.10.6
 RUN wget https://support.hdfgroup.org/ftp/HDF5/releases/hdf5-1.10/hdf5-1.10.6/src/hdf5-1.10.6.tar.gz --directory-prefix=/tmp/ \
  && tar -zxvf /tmp/hdf5-1.10.6.tar.gz -C /tmp/ \
  && rm -r /tmp/hdf5-1.10.6.tar.gz \
- && mkdir /opt/hdf5-1.10.6
+ && mkdir ${hdfdir}
 WORKDIR /tmp/hdf5-1.10.6
 RUN ./configure CC=mpicc FC=mpif90 CXX=mpic++ \
-        --prefix=/opt/hdf5-1.10.6 --enable-build-mode=production --enable-parallel \
+        --prefix=${hdfdir} --enable-build-mode=production --enable-parallel \
  && make -j \
  && make install \
  && rm -rf /tmp/hdf5-1.10.6 \
- && chmod -R 777 /opt/hdf5-1.10.6/
+ && chmod -R 777 ${hdfdir}
 
 #---------------------------------------------------------
 # MED 4.0.0
 #---------------------------------------------------------
 
+ARG meddir=/opt/med-4.0.0
 RUN wget http://files.salome-platform.org/Salome/other/med-4.0.0.tar.gz --directory-prefix=/tmp/ \
  && tar -zxvf /tmp/med-4.0.0.tar.gz -C /tmp/ \
  && rm -r /tmp/med-4.0.0.tar.gz \
- && mkdir /opt/med-4.0.0
+ && mkdir ${meddir}
 WORKDIR /tmp/med-4.0.0
-RUN ./configure CC=mpicc CXX=mpic++ --prefix=/opt/med-4.0.0 \
-        --with-med_int=long --disable-python --disable-fortran --with-hdf5=/opt/hdf5-1.10.6 \
+RUN ./configure CC=mpicc CXX=mpic++ --prefix=${meddir} \
+        --with-med_int=long --disable-python --disable-fortran --with-hdf5=${hdfdir} \
  && make -j \
  && make install \
  && rm -rf /tmp/med-4.0.0 \
- && chmod -R 777 /opt/med-4.0.0/
+ && chmod -R 777 ${meddir}
 
 #---------------------------------------------------------
 # CGNS 4.1.1
 #---------------------------------------------------------
 
+ARG cgnsdir=/opt/cgns-4.1.1
 RUN wget https://github.com/CGNS/CGNS/archive/v4.1.1.tar.gz --directory-prefix=/tmp/ \
  && tar -zxvf /tmp/v4.1.1.tar.gz -C /tmp/ \
  && rm  -r /tmp/v4.1.1.tar.gz \
  && mkdir /opt/cgns-4.1.1 /tmp/tmp
 WORKDIR /tmp/tmp
-RUN cmake -DCMAKE_INSTALL_PREFIX=/opt/cgns-4.1.1 -DCGNS_ENABLE_64BIT=ON -DCGNS_ENABLE_SCOPING=ON \
+RUN cmake -DCMAKE_INSTALL_PREFIX=${cgnsdir} -DCGNS_ENABLE_64BIT=ON -DCGNS_ENABLE_SCOPING=ON \
         -DCGNS_ENABLE_HDF5=ON -DHDF5_NEED_MPI=ON -DHDF5_NEED_ZLIB=ON \
-        -DCMAKE_PREFIX_PATH=/opt/hdf5-1.10.6 -DHDF5_INCLUDE_PATH=/opt/hdf5-1.10.6/include \
+        -DCMAKE_PREFIX_PATH=${hdfdir} -DHDF5_INCLUDE_PATH=${hdfdir}/include \
         -DZLIB_LIBRARY=/usr/lib/x86_64-linux-gnu/libz.so ../CGNS-4.1.1 \
  && make \
  && make install \
  && rm -rf /tmp/CGNS-4.1.1 /tmp/tmp \
- && chmod -R 777 /opt/cgns-4.1.1
+ && chmod -R 777 ${cgnsdir}
 
 #---------------------------------------------------------
 # Code Saturne, get sources
 #---------------------------------------------------------
 
+ARG version=master
 WORKDIR /opt
 RUN apt-get install -y build-essential autoconf automake libtool bison flex gettext python git \
  && apt-get autoremove \
  && apt-get clean \
- && git clone -b master --single-branch --depth 100 https://github.com/code-saturne/code_saturne.git code_saturne-trunk_src \
- && cd code_saturne-trunk_src \
+ && git clone -b ${version} --single-branch --depth 100 https://github.com/code-saturne/code_saturne.git code_saturne-${version}_src \
+ && cd code_saturne-${version}_src \
  && ./sbin/bootstrap \
- && mkdir /opt/saturne_tmp /opt/code_saturne-trunk_build /opt/code_saturne-trunk_debug \
- && chmod -R 777 /opt/code_saturne-trunk_src
+ && mkdir /opt/saturne_tmp /opt/code_saturne-${version}_build /opt/code_saturne-${version}_debug \
+ && chmod -R 777 /opt/code_saturne-${version}_src
 
 #---------------------------------------------------------
 # Code Saturne, build
 #---------------------------------------------------------
 
 WORKDIR /opt/saturne_tmp
-RUN ../code_saturne-trunk_src/configure PYTHON=/usr/bin/python3 CC=mpicc FC=mpif90 CXX=mpic++ \
-        --prefix=/opt/code_saturne-trunk_build --with-hdf5=/opt/hdf5-1.10.6 \
-        --with-med=/opt/med-4.0.0 --with-cgns=/opt/cgns-4.1.1 \
+RUN ../code_saturne-${version}_src/configure PYTHON=/usr/bin/python3 CC=mpicc FC=mpif90 CXX=mpic++ \
+        --prefix=/opt/code_saturne-${version}_build --with-hdf5=${hdfdir} \
+        --with-med=${meddir} --with-cgns=${cgnsdir} \
  && make -j \
  && make install \
- && chmod -R 777 /opt/code_saturne-trunk_build
+ && rm -r /opt/saturne_tmp/* \
+ && chmod -R 777 /opt/code_saturne-${version}_build
 
 #---------------------------------------------------------
 # Code Saturne, debug build
 #---------------------------------------------------------
 
 WORKDIR /opt/saturne_tmp
-RUN rm -rf * \
- && ../code_saturne-trunk_src/configure PYTHON=/usr/bin/python3 CC=mpicc FC=mpif90 CXX=mpic++ CFLAGS='-g' FCFLAGS='-g' \
-        --enable-debug --prefix=/opt/code_saturne-trunk_debug --with-hdf5=/opt/hdf5-1.10.6 \
-        --with-med=/opt/med-4.0.0 --with-cgns=/opt/cgns-4.1.1 \
+RUN ../code_saturne-${version}_src/configure PYTHON=/usr/bin/python3 CC=mpicc FC=mpif90 CXX=mpic++ CFLAGS='-g' FCFLAGS='-g' \
+        --enable-debug --prefix=/opt/code_saturne-${version}_debug --with-hdf5=${hdfdir} \
+        --with-med=${meddir} --with-cgns=${cgnsdir} \
  && make -j \
  && make install \
- && chmod -R 777 /opt/code_saturne-trunk_debug
+ && rm -r /opt/saturne_tmp/* \
+ && chmod -R 777 /opt/code_saturne-${version}_debug
 
 #---------------------------------------------------------
 #
@@ -309,7 +319,7 @@ RUN rm -rf * \
 #---------------------------------------------------------
 
 RUN echo 'root:rootpwd' | chpasswd \
- && apt-get install -y sudo gnome-terminal gedit gitk \
+ && apt-get install -y sudo gnome-terminal gedit paraview gitk \
  && apt-get autoremove \
  && apt-get clean \
  && useradd csuser \
@@ -321,8 +331,8 @@ RUN echo 'root:rootpwd' | chpasswd \
 USER csuser
 ENV HOME /home/csuser
 WORKDIR /home/csuser
-RUN echo "alias code_saturne=/opt/code_saturne-trunk_build/bin/code_saturne" >> /home/csuser/.bashrc \
- && echo "alias code_saturne_debug=/opt/code_saturne-trunk_debug/bin/code_saturne" >> /home/csuser/.bashrc
+RUN echo "alias code_saturne=/opt/code_saturne-${version}_build/bin/code_saturne" >> /home/csuser/.bashrc \
+ && echo "alias code_saturne_debug=/opt/code_saturne-${version}_debug/bin/code_saturne" >> /home/csuser/.bashrc
 
 #---------------------------------------------------------
 #
