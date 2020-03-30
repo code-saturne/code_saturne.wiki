@@ -49,12 +49,12 @@ RUN wget http://files.salome-platform.org/Salome/other/med-3.2.1.tar.gz --direct
  && tar -zxvf /tmp/med-3.2.1.tar.gz -C /tmp/ \
  && rm -r /tmp/med-3.2.1.tar.gz \
  && mkdir ${meddir} \
- && cd /tmp/med-3.2.1 \
+ && cd /tmp/med-3.2.1_SRC \
  && ./configure CC=mpicc CXX=mpic++ --prefix=${meddir} \
         --with-med_int=long --disable-python --disable-fortran --with-hdf5=${hdfdir} \
  && make -j \
  && make install \
- && rm -rf /tmp/med-3.2.1 \
+ && rm -rf /tmp/med-3.2.1_SRC \
  && chmod -R 777 ${meddir}
 
 #---------------------------------------------------------
