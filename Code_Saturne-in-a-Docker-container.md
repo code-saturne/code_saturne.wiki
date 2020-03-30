@@ -24,57 +24,38 @@ RUN apt-get update -y \
  && apt-get clean
 
 #---------------------------------------------------------
-# hdf5 1.10.6
+# hdf5 1.8.21
 #---------------------------------------------------------
 
-ARG hdfdir=/opt/hdf5-1.10.6
-RUN wget https://support.hdfgroup.org/ftp/HDF5/releases/hdf5-1.10/hdf5-1.10.6/src/hdf5-1.10.6.tar.gz --directory-prefix=/tmp/ \
- && tar -zxvf /tmp/hdf5-1.10.6.tar.gz -C /tmp/ \
- && rm -r /tmp/hdf5-1.10.6.tar.gz \
- && mkdir ${hdfdir}
-WORKDIR /tmp/hdf5-1.10.6
-RUN ./configure CC=mpicc FC=mpif90 CXX=mpic++ \
-        --prefix=${hdfdir} --enable-build-mode=production --enable-parallel \
+ARG hdfdir=/opt/hdf5-1.8.21
+RUN wget https://support.hdfgroup.org/ftp/HDF5/releases/hdf5-1.8/hdf5-1.8.21/src/hdf5-1.8.21.tar.gz --directory-prefix=/tmp/ \
+ && tar -zxvf /tmp/hdf5-1.8.21.tar.gz -C /tmp/ \
+ && rm -r /tmp/hdf5-1.8.21.tar.gz \
+ && mkdir ${hdfdir} \
+ && cd /tmp/hdf5-1.8.21 \
+ && ./configure CC=mpicc FC=mpif90 CXX=mpic++ \
+        --prefix=${hdfdir} --enable-production --enable-parallel \
  && make -j \
  && make install \
- && rm -rf /tmp/hdf5-1.10.6 \
+ && rm -rf /tmp/hdf5-1.8.21 \
  && chmod -R 777 ${hdfdir}
 
 #---------------------------------------------------------
-# MED 4.0.0
+# MED 3.2.1
 #---------------------------------------------------------
 
-ARG meddir=/opt/med-4.0.0
-RUN wget http://files.salome-platform.org/Salome/other/med-4.0.0.tar.gz --directory-prefix=/tmp/ \
- && tar -zxvf /tmp/med-4.0.0.tar.gz -C /tmp/ \
- && rm -r /tmp/med-4.0.0.tar.gz \
- && mkdir ${meddir}
-WORKDIR /tmp/med-4.0.0
-RUN ./configure CC=mpicc CXX=mpic++ --prefix=${meddir} \
+ARG meddir=/opt/med-3.2.1
+RUN wget http://files.salome-platform.org/Salome/other/med-3.2.1.tar.gz --directory-prefix=/tmp/ \
+ && tar -zxvf /tmp/med-3.2.1.tar.gz -C /tmp/ \
+ && rm -r /tmp/med-3.2.1.tar.gz \
+ && mkdir ${meddir} \
+ && cd /tmp/med-3.2.1 \
+ && ./configure CC=mpicc CXX=mpic++ --prefix=${meddir} \
         --with-med_int=long --disable-python --disable-fortran --with-hdf5=${hdfdir} \
  && make -j \
  && make install \
- && rm -rf /tmp/med-4.0.0 \
+ && rm -rf /tmp/med-3.2.1 \
  && chmod -R 777 ${meddir}
-
-#---------------------------------------------------------
-# CGNS 4.1.1
-#---------------------------------------------------------
-
-ARG cgnsdir=/opt/cgns-4.1.1
-RUN wget https://github.com/CGNS/CGNS/archive/v4.1.1.tar.gz --directory-prefix=/tmp/ \
- && tar -zxvf /tmp/v4.1.1.tar.gz -C /tmp/ \
- && rm  -r /tmp/v4.1.1.tar.gz \
- && mkdir /opt/cgns-4.1.1 /tmp/tmp
-WORKDIR /tmp/tmp
-RUN cmake -DCMAKE_INSTALL_PREFIX=${cgnsdir} -DCGNS_ENABLE_64BIT=ON -DCGNS_ENABLE_SCOPING=ON \
-        -DCGNS_ENABLE_HDF5=ON -DHDF5_NEED_MPI=ON -DHDF5_NEED_ZLIB=ON \
-        -DCMAKE_PREFIX_PATH=${hdfdir} -DHDF5_INCLUDE_PATH=${hdfdir}/include \
-        -DZLIB_LIBRARY=/usr/lib/x86_64-linux-gnu/libz.so ../CGNS-4.1.1 \
- && make \
- && make install \
- && rm -rf /tmp/CGNS-4.1.1 /tmp/tmp \
- && chmod -R 777 ${cgnsdir}
 
 #---------------------------------------------------------
 # Code Saturne, get sources
@@ -95,7 +76,7 @@ RUN wget http://www.code-saturne.org/cms/sites/default/files/releases/code_satur
 WORKDIR /opt/saturne_tmp
 RUN ../code_saturne-${version}_src/configure PYTHON=/usr/bin/python3 CC=mpicc FC=mpif90 CXX=mpic++ \
         --prefix=/opt/code_saturne-${version}_build --with-hdf5=${hdfdir} \
-        --with-med=${meddir} --with-cgns=${cgnsdir} \
+        --with-med=${meddir} \
  && make -j \
  && make install \
  && rm -r /opt/saturne_tmp/* \
@@ -108,7 +89,7 @@ RUN ../code_saturne-${version}_src/configure PYTHON=/usr/bin/python3 CC=mpicc FC
 WORKDIR /opt/saturne_tmp
 RUN ../code_saturne-${version}_src/configure PYTHON=/usr/bin/python3 CC=mpicc FC=mpif90 CXX=mpic++ CFLAGS='-g' FCFLAGS='-g' \
         --enable-debug --prefix=/opt/code_saturne-${version}_debug --with-hdf5=${hdfdir} \
-        --with-med=${meddir} --with-cgns=${cgnsdir} \
+        --with-med=${meddir} \
  && make -j \
  && make install \
  && rm -r /opt/saturne_tmp/* \
