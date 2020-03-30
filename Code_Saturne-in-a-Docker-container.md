@@ -199,14 +199,14 @@ Install xQuartz:
 brew install xquartz
 ```
 
-Log out and in, start xQuartz. In the security tab, allow connections from network clients. Use ifconfig to estimate your ip adress. Here, we will assume 192.168.1.1.
+Log out and in. Start xQuartz. In the security tab, allow connections from network clients. Use ifconfig to estimate your ip adress. Here, we will assume 192.168.1.1.
 ```
 xhost + 192.168.1.1
 ```
 
 Start your container:
 ```
-docker run -it --rm -e DISPLAY=192.168.1.25:0 -v ${HOME}/.Xautority:/root/.Xauthority:rw --net=host --name gnome-terminal cs_v6
+docker run -it --rm -e DISPLAY=192.168.1.1:0 -v ${HOME}/.Xautority:/root/.Xauthority:rw --net=host --name gnome-terminal cs_v6
 ```
 
 Type `code_saturne gui`, you should see the graphical interface of Code_Saturne. When you are done with the container, simply type `exit` in the terminal. Restore the original configuration:
