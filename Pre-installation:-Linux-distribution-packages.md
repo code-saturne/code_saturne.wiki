@@ -44,7 +44,7 @@ This will require the installation of a Python and MPI-enabled Parawiew. If you 
 
 In any case, `cmake` will be useful.
 
-## Ubuntu 18.04 LTS
+## Ubuntu (18.04 LTS, 20.04 LTS)
 
 ### Base packages
 
@@ -53,11 +53,10 @@ For the installation of a .tar.gz release, the following packages should be inst
 `gcc`
 `g++`
 `gfortran`
-`libopenmpi-dev`
 `openmpi-bin`
 `pyqt5-dev`
 `pyqt5-dev-tools`
-`zlib1g-dev:amd64`
+`zlib1g-dev`
 
 The `libhdf5-dev` package can be used as a prerequisite for installation of the CGNS and MED libraries, though the semi-automatic installer can also build and install a slightly more recent version.
 
