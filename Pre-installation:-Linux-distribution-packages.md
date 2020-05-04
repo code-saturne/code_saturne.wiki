@@ -48,7 +48,7 @@ In any case, `cmake` will be useful.
 
 Debian systems already have a properly working packaged version of code_saturne, so installing the relevant packages should already provide you with a working system.
 
-Since the release cycles are not aligned, if the Debian package is older than the desired code_saturne version, installing the code_saturne package, then uninstalling it (without using the `apt-auto-remove`) will install the main recommended dependencies. on top of which the desired code_saturne version can be installed.
+Since the release cycles are not aligned, if the Debian package is older than the desired code_saturne version, installing the code_saturne package, then uninstalling it (without using the `apt auto-remove`) will install the main recommended dependencies. on top of which the desired code_saturne version can be installed.
 
 ## Ubuntu (18.04 LTS, 20.04 LTS)
 
