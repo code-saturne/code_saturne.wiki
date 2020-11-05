@@ -21,8 +21,9 @@ The following packages will be needed for the "bootstrap" phase, needed for new 
 `autoconf`
 `automake`
 `libtool`
+
 `bison`
-`flex`
+`flex` (for code_saturne version 6.1 and older)
 
 `gettext` (for code_saturne version 6.0 and older)
 
@@ -74,8 +75,9 @@ The following packages will be needed for the "bootstrap" phase, needed for new 
 `automake`
 `autotools`
 `libtool`
+
 `bison`
-`flex`
+`flex`  (for code_saturne version 6.1 and older)
 
 `gettext` (for code_saturne version 6.0 and older)
 
