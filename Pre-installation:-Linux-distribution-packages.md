@@ -98,4 +98,18 @@ For releases 6.1.1, 6.0.2, 6.0.1, and 6.0.0, and any version older than 6.0, the
 This will require the installation of a Python and MPI-enabled Parawiew. If you choose to install a separate version based on OSMesa (off-screen Mesa), the `libosmesa6-dev` package can be used.
 In any case, `cmake` will be useful.
 
+## Possible issue on Windows Subsystem for Linux
 
+Some users have reported issues detecting/loading PyQt on WSL-based Debian, Ubuntu, or Arch Linux systems.
+This is a [known issue](https://github.com/Microsoft/WSL/issues/3023)
+
+For this, the workaround seems to be to run:
+
+```
+sudo strip --remove-section=.note.ABI-tag /usr/lib/x86_64-linux-gnu/libQt5Core.so.5
+```
+Or
+```
+sudo strip --remove-section=.note.ABI-tag /usr/lib64/libQt5Core.so.5
+```
+depending on the `libQt5Core.so.5` installation path.
