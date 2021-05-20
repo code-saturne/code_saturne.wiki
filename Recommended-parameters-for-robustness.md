@@ -1,4 +1,4 @@
-When setting up a computation, the following options are recommended for a good robustness.
+When setting up a computation, the following options are recommended for a good robustness, especially on meshes using tetrahaedra or distorted elements.
 
 Default combinations may be more precise, and others even more robust (but more imprecise), but the following are reasonably good "all-around" settings.
 
