@@ -11,6 +11,21 @@ To define in-situ postprocessing output, the following steps are required:
 * run the computation
 
 ## Detailed steps
+
+### ParaView 5.9 or later
+
+1. Under ParaView, after loading the input file, it is recommended to rename the input node in the pipeline, to use the name that will be chosen for the catalyst output writer.
+
+2. Under ParaView, use Extractors to define data or images to extract.
+
+3. Under ParaView, use File -> Save Catalyst State to generate a Python co-processing script.
+
+4. Copy or move the exported script to the case's DATA directory.
+
+5. In code_saturne, define a writer with a name matching the ParaView input's name, and associate the same meshes as were associated with the writer used for initial output.
+
+### ParaView 5.5 to 5.8
+
 1. Under ParaView, after loading the input file, it is recommended to rename the input node in the pipeline, to use the name that will be chosen for the catalyst output writer.
 
 ![Renaming the Input](https://github.com/code-saturne/code_saturne_github_attachments/blob/master/catalyst/catalyst_rename_input.png)
@@ -20,6 +35,8 @@ To define in-situ postprocessing output, the following steps are required:
 Note that the exports definition dialog often takes up quite a bit of vertical space in the ParaView GUI, but rather than closing it, it can be moved to a tab along with the Information and Properties tabs.
 
 ![Defining Exports](https://github.com/code-saturne/code_saturne_github_attachments/blob/master/catalyst/catalyst_define_export.png)
+
+To avoid generating all images or extract outputs directly in the execution directory, is is possible to add a prefix such as `postprocessing` to the file names in the exports definition. The generated scripts also allows defining a root path for outputs. Whichever solution is chosen, the directory must exist or be created when the code runs.
 
 3. Under ParaView, export state.
 
@@ -37,10 +54,7 @@ Note that the exports definition dialog often takes up quite a bit of vertical s
 
 * we generally use a full ParaView build for Catalyst output. If using lighter Catalyst editions, filters defined in the script but not available in the given edition will fail.
 
-* to avoid generating all images or extract outputs directly in the execution directory, adding a prefix such as `postprocessing` to the file names in the exports definition. The generated scripts also allows defining a root path for outputs. Whichever solution is chosen, the directory must exist or be created when the code runs.
-
 * multiple scripts may be used. When running, code_saturne checks all Python files in its execution directory (i.e. all Python files copied from the case's DATA directory), and tries to use them with Catalyst writers. The script names are not important (only the names of the inputs must match the writer names).
-
 ### Troubleshooting
 
 * If you encounter issues due to missing dynamic libraries, make sure the `code_saturne.cfg` (post-install configuration) sources a file exporting the required library paths, or add the matching paths to `LD_LIBRARY_PATH` in your run script.
