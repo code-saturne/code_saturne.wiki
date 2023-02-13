@@ -20,10 +20,8 @@ The following packages will be needed for the "bootstrap" phase, needed for new 
 
 `autoconf`
 `automake`
-`libtool`
 
-`bison`
-`flex` (for code_saturne version 6.1 and older)
+`libtool` (for code_saturne versions 7.2 and older)
 
 `gettext` (for code_saturne version 6.0 and older)
 
@@ -35,7 +33,7 @@ Generating the documentation requires:
 `graphviz`
 `texlive-science`
 
-For releases 6.1.1, 6.0.2, 6.0.1, and 6.0.0, and any version older than 6.0, the following is also needed:
+For release 6.0, the following is also needed:
 
 `fig2dev`
 
@@ -74,10 +72,8 @@ The following packages will be needed for the "bootstrap" phase, needed for new 
 `autoconf`
 `automake`
 `autotools`
-`libtool`
 
-`bison`
-`flex`  (for code_saturne version 6.1 and older)
+`libtool` (for code_saturne versions 7.2 and older)
 
 `gettext` (for code_saturne version 6.0 and older)
 
@@ -89,7 +85,7 @@ Generating the documentation requires:
 `graphviz`
 `texlive-science`
 
-For releases 6.1.1, 6.0.2, 6.0.1, and 6.0.0, and any version older than 6.0, the following is also needed:
+For release 6.0.0, the following is also needed:
 
 `transfig`
 
