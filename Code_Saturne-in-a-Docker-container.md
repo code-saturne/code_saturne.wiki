@@ -27,14 +27,14 @@ RUN apt-get update -y \
 # hdf5 1.12.3
 #---------------------------------------------------------
 
-ARG hdfdir=/opt/hdf5-1.8.21
+ARG hdfdir=/opt/hdf5-1.12.23
 RUN wget https://support.hdfgroup.org/ftp/HDF5/releases/hdf5-1.12/hdf5-1.12.3/src/hdf5-1.12.3.tar.bz2 --directory-prefix=/tmp/ \
  && tar -jxvf /tmp/hdf5-1.12.3.tar.bz2 -C /tmp/ \
  && rm -r /tmp/hdf5-1.12.3.tar.bz2 \
  && mkdir ${hdfdir} \
  && cd /tmp/hdf5-1.12.3 \
  && ./configure CC=mpicc FC=mpif90 CXX=mpic++ \
-        --prefix=${hdfdir} --enable-production --enable-parallel \
+        --prefix=${hdfdir} --enable-build-mode=production --enable-parallel \
  && make -j \
  && make install \
  && rm -rf /tmp/hdf5-1.12.3 \
@@ -46,7 +46,7 @@ RUN wget https://support.hdfgroup.org/ftp/HDF5/releases/hdf5-1.12/hdf5-1.12.3/sr
 
 ARG meddir=/opt/med-5.0.0
 RUN wget https://files.salome-platform.org/Salome/medfile/med-5.0.0.tar.bz2 --directory-prefix=/tmp/ \
- && tar -zxvf /tmp/med-5.0.0.tar.bz2 -C /tmp/ \
+ && tar -jxvf /tmp/med-5.0.0.tar.bz2 -C /tmp/ \
  && rm -r /tmp/med-5.0.0.tar.bz2 \
  && mkdir ${meddir} \
  && cd /tmp/med-5.0.0 \
