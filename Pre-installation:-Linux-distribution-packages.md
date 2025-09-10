@@ -21,10 +21,6 @@ The following packages will be needed for the "bootstrap" phase, needed for new 
 `autoconf`
 `automake`
 
-`libtool` (for code_saturne versions 7.2 and older)
-
-`gettext` (for code_saturne version 6.0 and older)
-
 ### For generation of documentation
 
 Generating the documentation requires:
@@ -64,8 +60,6 @@ The following packages will be needed for the "bootstrap" phase, needed for new 
 `autoconf`
 `automake`
 `autotools`
-
-`libtool` (for code_saturne versions 7.0)
 
 ### For generation of documentation
 
