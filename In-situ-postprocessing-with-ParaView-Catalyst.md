@@ -1,4 +1,4 @@
-code_saturne can generate postprocessing output directly with [ParaView Catalyst](https://www.paraview.org/in-situ/), provided support for this tool is specified at build time (see installation documentation).
+code_saturne can generate postprocessing output directly with [ParaView Catalyst](https://kitware.github.io/paraview-catalyst/), provided support for this tool is specified at build time (see installation documentation).
 
 ## Basic principles
 To define in-situ postprocessing output, the following steps are required:
